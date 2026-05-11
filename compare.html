@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ship30for30 Launch Swipe</title>
+<style>
+  :root {
+    --bg: #0e1116;
+    --panel: #161b22;
+    --panel2: #1c232c;
+    --border: #2a323d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --accent-dim: #1f3a5f;
+    --code-bg: #0d1117;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    padding: 12px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  header h1 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .toolbar label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    user-select: none;
+    font-size: 12px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .toolbar label:hover { border-color: var(--accent); }
+  .toolbar label.active { background: var(--accent-dim); border-color: var(--accent); color: var(--text); }
+  .toolbar input[type=checkbox] { margin: 0; accent-color: var(--accent); }
+  .toolbar button {
+    padding: 6px 12px;
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-family: inherit;
+  }
+  .toolbar button:hover { border-color: var(--accent); }
+  .toolbar .spacer { flex: 1; }
+  .toolbar .count {
+    color: var(--muted);
+    font-size: 12px;
+    padding: 0 4px;
+  }
+
+  main#grid {
+    flex: 1;
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 0;
+  }
+  .col {
+    flex: 1 1 0;
+    min-width: 420px;
+    max-width: 720px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+  .col:last-child { border-right: none; }
+  .col-title {
+    padding: 10px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--accent);
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+  }
+  .col-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 20px 80px;
+  }
+
+  /* Markdown styling */
+  .col-body h1, .col-body h2, .col-body h3, .col-body h4 {
+    margin-top: 1.4em;
+    margin-bottom: 0.5em;
+    line-height: 1.25;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.3em;
+  }
+  .col-body h1 { font-size: 1.5em; }
+  .col-body h2 { font-size: 1.25em; color: #f0b96b; border-bottom-color: var(--border); }
+  .col-body h3 { font-size: 1.1em; border-bottom: none; color: #79c0ff; }
+  .col-body h4 { font-size: 1em; border-bottom: none; color: var(--muted); }
+  .col-body p { margin: 0.8em 0; }
+  .col-body ul, .col-body ol { padding-left: 1.5em; margin: 0.6em 0; }
+  .col-body li { margin: 0.25em 0; }
+  .col-body strong { color: #f0f6fc; font-weight: 600; }
+  .col-body em { color: #d2a8ff; }
+  .col-body code {
+    background: var(--code-bg);
+    color: #f0b96b;
+    padding: 0.15em 0.4em;
+    border-radius: 3px;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 0.88em;
+  }
+  .col-body pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    margin: 0.8em 0;
+  }
+  .col-body pre code {
+    background: transparent;
+    color: var(--text);
+    padding: 0;
+    font-size: 0.85em;
+    line-height: 1.5;
+  }
+  .col-body blockquote {
+    margin: 0.8em 0;
+    padding: 0.5em 1em;
+    border-left: 3px solid var(--accent);
+    background: var(--panel);
+    color: var(--muted);
+  }
+  .col-body a { color: var(--accent); text-decoration: none; }
+  .col-body a:hover { text-decoration: underline; }
+  .col-body table {
+    border-collapse: collapse;
+    margin: 0.8em 0;
+    width: 100%;
+    font-size: 0.9em;
+  }
+  .col-body th, .col-body td {
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    text-align: left;
+  }
+  .col-body th {
+    background: var(--panel);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .col-body hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 1.5em 0;
+  }
+
+  .empty {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 14px;
+    padding: 40px;
+    text-align: center;
+  }
+
+  /* Scrollbars */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 5px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3d4754; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Ship30for30 Launch Swipe</h1>
+  <div class="toolbar" id="toolbar">
+    <!-- toggles inserted by JS -->
+    <div class="spacer"></div>
+    <span class="count" id="count"></span>
+    <button id="btn-all">Show all</button>
+    <button id="btn-none">Hide all</button>
+  </div>
+</header>
+
+<main id="grid"></main>
+
+<!-- File registry: id, short label, full filename, and pointer to embedded markdown -->
+<script>
+const FILES = [
+  { id: '00', label: '00 Sneak Peek (lead magnet)', filename: 'swipe/00_sneak-peek-lead-magnet.md' },
+  { id: '01', label: '01 Doors open', filename: 'swipe/01_doors-open-claude-code-marketing.md' },
+  { id: '02', label: '02 Sneak Peek (6 templates)', filename: 'swipe/02_sneak-peek-6-claude-code-templates.md' },
+  { id: '03', label: '03 7 marketing predictions', filename: 'swipe/03_7-marketing-predictions-ai-age.md' },
+  { id: '04', label: '04 Welcome / confirmation', filename: 'swipe/04_important-youre-in.md' },
+  { id: '05', label: '05 Waitlist open', filename: 'swipe/05_waitlist-open-claude-code-marketing-bootcamp.md' },
+  { id: '06', label: '06 3 mistakes', filename: 'swipe/06_3-mistakes-marketers-make-with-ai.md' },
+  { id: '07', label: '07 3 outcomes', filename: 'swipe/07_3-outcomes-marketers-want-from-ai.md' },
+  { id: '08', label: '08 Why Claude Code', filename: 'swipe/08_why-use-claude-code-for-marketing.md' },
+];
+</script>
+
+<!-- ============================================================ -->
+<!-- EMBEDDED MARKDOWN CONTENT — one <script> per file              -->
+<!-- ============================================================ -->
+
+<!-- ============================================================ -->
+<script type="text/markdown" id="md-00">
+# Ship30for30 — Claude Code Marketing Sneak Peek (Lead Magnet)
+
+**Source:** https://vine-perch-730.notion.site/ccm-sneak-peek-lml-system
+**Scraped:** 2026-05-11
+**Context:** Lead magnet content for the "6 Claude Code Templates" / Claude Code Marketing Bootcamp launch sequence by Mitch Harris + Nicolas Cole
+
+---
+
+# [Sneak Peek] Claude Skill: Lead Magnet Launch System
+
+Hey there!
+
+Thanks for downloading this free, sneak peek of the [Claude Code Marketing Bootcamp.](https://ccmb-waitlist.vercel.app/)
+
+As a reminder, we'll open the doors to enroll in the live bootcamp on Monday, May 11th. And it will only be available for 7 days. So if you haven't joined the waitlist already, [click here to join 100+ others inside.](https://ccmb-waitlist.vercel.app/)
+
+#### Here's how it works
+
+This playbook is split into five parts:
+
+1. Pick a lead magnet idea
+2. Create it in a Google or Notion Docs, export as PDF or make the link public
+3. Create a Kit landing page and redirect to a thank you.
+4. Set up one automation: On form submission send one email with the PDF or link
+5. Write one email or social post to promote your lead magnet and send it to your list
+
+That's it.
+
+Let's break it down
+
+#### Step 1: Come Up With Your Lead Magnet Idea
+
+#### Step 2: Build the Lead Magnet Asset
+
+#### Step 3: Create the Kit Landing Page
+
+#### Step 4a: Write the Promotional Emails (1-3 Emails)
+
+#### Step 4b: Create the Kit Automation (Delivery Sequence)
+
+#### Step 5: Promote Your Lead Magnet
+
+Now, you can follow the steps and prompts above manually or you can automate 80% of the build process with Claude using your Lead Magnet Plugin.
+
+---
+
+## Claude Lead Magnet Launch System Skill
+
+The following Skills accelerate the steps of this playbook. Each one is a pre-built AI workflow you install once and trigger by phrase.
+
+To use these, install the Skill files in your Claude environment, then use the trigger phrases below when you're working on that step.
+
+### How It Works
+
+This plugin walks you through building your lead magnet workflow in 8 steps.
+
+All you need is an idea or a sample piece of content to start.
+
+1. Step 1: Brainstorm lead magnets
+2. Step 2: Brainstorm lead magnet names
+3. Step 3: Generate mockup image prompts
+4. Step 4: Write landing page copy (headline, sub-headline, CTA)
+5. Step 5: Create a visual preview of your landing page
+6. Step 6: Write a 6-email onboarding sequence for new subscribers who opt-in to your offer
+7. Step 7: Write a promotional email for your newsletter announcing the lead magnet
+8. Step 8: Build the actual lead magnet (guide, checklist, templates, etc.)
+
+### Install The Lead Magnet Launch System Skill
+
+Download the Lead Magnet Launch System Zip file
+
+1. Click the file `lead-magnet-launch-system.zip` (35.6 KiB) to download it to your computer.
+
+> **IMPORTANT:** Keep the file zipped. And if it unzips…zip it back up.
+
+2. Open your Claude desktop app.
+3. Click the customize icon in the sidebar.
+4. Upload and "Install from file."
+   - Go to: Customize → Personal PlugIns → Add Plugin (+) → Upload Plugin
+5. Select `lead-magnet-launch-system.zip` from your downloads.
+
+### How To Get Started
+
+Start a new Code session and say: **"Let's run the lead magnet launch system."**
+
+Claude will ask for your content and walk you through each phase. You make the decisions — Claude does the heavy lifting. You can also jump to any phase directly (e.g., "Name my lead magnet" or "Write my onboarding emails").
+
+**Tip:** If you run out of time mid-session, ask Claude to show your Launch Brief. Paste it into your next session to pick up where you left off.
+
+That's it.
+
+---
+
+## Ready to build your own Claude Marketing Engine in 2026?
+
+Then join the waitlist for the [Claude Code Marketing Bootcamp.](https://ccmb-waitlist.vercel.app/)
+
+So you can…
+
+- Rapidly build and ship your marketing assets
+- Experiment with a higher volume of marketing variations
+- And ultimately drive more traffic and sales to your business
+
+When you join the waitlist, you'll be the first to know when the bootcamp doors open.
+
+### [Click here to join the Claude Code Marketing Bootcamp Waitlist](https://ccmb-waitlist.vercel.app/)
+
+---
+
+## Notes on Scrape
+
+- **Images not captured:** Header banner image, 3 screenshot images (Claude UI walkthrough: customize sidebar, plugin upload dialog, session screenshot) — Notion-hosted, URLs in raw scrape but not embedded here.
+- **Downloadable asset:** `lead-magnet-launch-system.zip` (35.6 KiB) linked on the page — actual zip file not captured; would need to be downloaded separately from the Notion page.
+- **No gated sections:** The full page appears to be publicly accessible — no login wall detected.
+- **Enrollment CTA URL:** https://ccmb-waitlist.vercel.app/
+</script>
+
+<script type="text/markdown" id="md-01">
+# [Tomorrow] Doors open for Claude Code Marketing!
+
+**From:** Mitch Harris <hello@ship30for30.com>
+**Date:** 2026-05-10 12:26
+**Thread ID:** 19e11db9e0e5a3cf
+
+---
+
+Hey there!
+
+Quick heads up:
+
+On Monday, May 11th (that's TOMORROW!), we're opening enrollment for: Claude Code Marketing Bootcamp.
+
+**How To Build A Million-Dollar Marketing Funnel In 14 Days With Claude Code**
+
+The bootcamp will officially begin on Monday, May 18th
+
+We will run 6 live sessions across 2 weeks (Calls will be held on M, W, & F at 3 pm ET over Zoom).
+
+(And remember, the bootcamp will only be available for sale next week—from Monday, May 11th to Sunday, May 17th. After that, it'll be gone forever.)
+
+---
+
+**How the bootcamp works:**
+
+In every session, we walk you through a new piece of our marketing playbook live.
+
+* You show up to the session (or watch the replay) and build alongside us
+* You do the homework the same day while it's fresh
+* You come back 2 days later with progress, and we keep building
+
+By the end of 2 weeks you'll have a working marketing system AND 6 premium plugins to run it forever.
+
+---
+
+**Here's an overview of what you'll build:**
+
+Inside the bootcamp, we'll help you:
+
+* Launch a high-converting landing page and lead magnet funnel built around your actual offer and live at yourname.com by the end of day one
+* Ship an interactive mini-app and a 5-email nurture sequence so your best leads self-qualify and every new subscriber drops into a buyer journey automatically
+* Deploy a scored prospect list and a private analytics dashboard that tells you exactly who to reach out to and what's working in your funnel
+
+This is everything you need to build an AI-powered marketing system that attracts, converts, and retains customers.
+
+And you're invited to join me, Mitch, live for all 6 sessions.
+
+I've helped thousands of writers, creators, and business owners go beyond the chat window—and I want to help you build a marketing system that actually runs your business.
+
+So if you'd like to stop doing marketing manually and you want the skills that make it possible—use the link below to get on the waitlist before enrollment opens tomorrow.
+
+Click here to join 1,809+ others on the Claude Code Marketing Bootcamp waitlist.
+
+Speak tomorrow!
+
+Mitch
+
+PS..."But Mitch, I'm not technical?! Claude Code won't work for me."
+
+You don't need to know how to code.
+
+The whole point is that Claude Code does the technical work for you so you can focus on the marketing decisions.
+
+(We're not technical either. So, if we can figure it out, we're confident you can too.)
+
+Every session is built for marketers, not developers.
+</script>
+
+<script type="text/markdown" id="md-02">
+# Sneak Peek: 6 Claude Code Templates
+
+**From:** Mitch Harris <hello@ship30for30.com>
+**Date:** 2026-05-09 12:25
+**Thread ID:** 19e0cb3808d95132
+
+---
+
+Hey there — Mitch here.
+
+If you're nodding along to most of what I've sent this week but a part of your brain is still whispering…
+
+* "…but I'm not a designer."
+* "…but I'm not really a copywriter."
+* "…but I don't actually know how to prompt AI."
+* "…but I have no idea how to connect any of these tools together."
+
+…you're not alone.
+
+These kind of hang-ups are the real reason most marketers haven't started operating with AI yet. Not lack of interest. Not lack of time. Just one specific gap they don't have a way to close.
+
+So when I built the Claude Code Marketing Bootcamp, I packed it with templates designed to close those gaps for you—without making you become a designer, a copywriter, an engineer, or an integrations specialist.
+
+Here are 6 we're including:
+
+---
+
+**Template #1: The Skyscraper Skill (so you never reinvent the wheel)**
+
+* Before: You think of something you wish your AI could do—say, a competitor monitor that alerts you when they publish new content. You ask Claude if it's a good idea. Claude says it's amazing, just like your last 10 ideas.
+* After: The Skyscraper skill takes the workflow you want, scans public skill libraries, marketer communities, integration marketplaces for existing components, then composes a working version using the parts that already exist. Two weeks of building becomes 20 minutes of composing lego bricks other people already published.
+
+---
+
+**Template #2: The Brand Design Workshop (the designer hang-up fix)**
+
+* Before: Brand inconsistency. Fonts that don't match. Colors from one freelancer, palette from another, "vibe" you can't articulate.
+* After: A 120-minute Claude design workshop that locks your typography, color system, and visual voice before Session 1 starts. Pre-work for the bootcamp — but it's a complete brand system on its own that you can run for clients or new offerings.
+
+(Normally $99. Included in the Bootcamp)
+
+---
+
+**Template #3: The Magnet Validator (the "I don't know what to write" fix)**
+
+* Before: You sit down to write a lead magnet, freeze, end up writing the same generic "10 Tips for X" everyone else writes. Three weeks later, your list grows by 8 people.
+* After: The magnet validator interviews you about your audience's pain points, scans what's already converting in your niche, and outputs 5 magnet ideas ranked by likely conversion — with the format, the title, and the first paragraph drafted. Pick one and ship.
+
+---
+
+**Template #4: The Free Tool Generator Warehouse (the "what do my prospects and customers even want?" fix)**
+
+* Before: You know free tools convert better than PDFs but you have no idea which one to build. Calculator? Quiz? Audit? Generator? You stall on the choice for two months.
+* After: The Free Tool Warehouse interviews you about your business, your audience, and your offer, then surfaces 10+ free tool ideas ranked by likely conversion for your specific niche... With the format, the lead-magnet flow, and the first version drafted for your top 3.
+
+---
+
+**Template #5: The Custom Enrichment Skill (the "I have a list and don't know who's worth chasing" fix)**
+
+* Before: You have 200 inbound leads sitting in a spreadsheet. To know which 20 are worth a real reply, you'd need to manually research each.
+* After: The custom enrichment skill interviews you about what signals matter for YOUR business. Then it runs that exact research flow against every lead on your list. You wake up to an enriched table: 200 leads, ranked by your specific criteria.
+
+Think Clay's "click-to-enrich," except the flow is custom-built around your ICP, not a fixed waterfall of generic data points.
+
+---
+
+**Template #6: The Outreach Personalizer (the "outreach feels gross" fix)**
+
+* Before: You have a list of qualified leads (maybe enriched, maybe not). Now you have to write 50 cold emails. You batch-send a template, get 1 reply, feel slimy.
+* After: The outreach personalizer takes each prospect, surfaces what they've actually said or done recently, and drafts a personalized first line that proves you paid attention. Now you're sending emails you are happy to sign off on.
+
+---
+
+These 6 are a small slice of what's inside CCMB. Each one is built for non-coders by default, smart about context, and yours to keep—saved alongside your tools, calibrated to your business, running on your data.
+
+If any of these sound like they'd help, you'll thrive inside the Bootcamp.
+
+Doors open Monday May 11. Bootcamp starts May 18.
+
+Click here to join 1,789+ marketers, solopreneurs, and business owners on the Claude Code Marketing Bootcamp waitlist.
+
+Talk soon
+
+-Mitch
+
+PS… You're already on the waitlist AND you finished the survey. That means you're at the top of the line for early-bird bonuses on Monday.
+</script>
+
+<script type="text/markdown" id="md-03">
+# 7 Marketing Predictions for the AI Age
+
+**From:** Mitch Harris <hello@ship30for30.com>
+**Date:** 2026-05-08 12:26
+**Thread ID:** 19e078df22acada7
+
+---
+
+Hey there — Mitch here.
+
+Marketers all over the internet are building AI into their workflows.
+
+We're all figuring out what works for our clients, and our own businesses.
+
+And people are starting to predict the future.
+
+Here are 7 of mine:
+
+---
+
+**1. Everyone is an engineer now**
+
+Tools like Claude Code dropped the barrier to "technical work" almost to zero.
+
+Almost.
+
+You still need a few software concepts in your head. You just don't need to fit any Silicon Valley stereotype.
+
+This isn't just for nerds anymore.
+
+---
+
+**2. Testing speeds up by 10x**
+
+If you can state clearly what you do, you can hand it off.
+
+That means two kinds of work going forward:
+
+* Co-piloting with one agent
+* Delegating fully — and stacking multiple agents
+
+Run more tests. Wins follow.
+
+The marketers who fail fastest are the ones who win.
+
+---
+
+**3. Premium pricing isn't going anywhere**
+
+Smart entrepreneurs already know this. Price isn't tied to the time something takes or what it costs to make.
+
+Price is tied to the result.
+
+Models get cheaper. Iteration gets faster. The value of a great marketing outcome stays high.
+
+You ship results faster. Your value goes up.
+
+---
+
+**4. Capturing trends (and tools) fast is a massive edge**
+
+There's a first-mover advantage in building on top of AI.
+
+Gains in productivity or iteration can put you much further ahead if you're early because they multiply by default.
+
+Plus, you can use AI to watch news, analytics, and social media, and then ping you when something emerges.
+
+---
+
+**5. Services are the new software**
+
+Once your processes get codified inside .skills, you get to stop doing the nitty-gritty.
+
+You become the editor-in-chief.
+
+You direct creative. The plumbing runs in the background.
+
+That makes a service business something you can spin up almost as fast as a SaaS — without investors.
+
+---
+
+**6. AI Agents are customers**
+
+Agents are going to keep signing up for software even if humans slow down.
+
+Some founders are already giving agents access to wallets and payment methods.
+
+A tool can rise to the top because agents are picking it on their own.
+
+We're not focused on marketing to agents quite yet but we're definitely thinking about it.
+
+---
+
+**7. Distribution still wins**
+
+AI doesn't help you if no one knows you exist.
+
+The marketers who win are still going to be the ones who publish online, build a following, and own the relationship with their readers.
+
+---
+
+As a reminder, we're running a brand new Claude Code Marketing Bootcamp starting May 18th.
+
+Inside, you'll build the same kind of stack we figured out by trial-and-error—but in two weeks, with the framework and the structure to ship.
+
+And if you'd like to be the first to know once we open enrollment on Monday, May 11th…
+
+Click here to join 1,621+ marketers, solopreneurs, and business owners already on the Claude Code Marketing Bootcamp waitlist.
+
+Speak soon,
+
+-Mitch
+
+PS… If you're reading this, that means you're already on the Claude Code Marketing Bootcamp waitlist.
+
+Now, we'd love to give you a FREE sneak peek of what's inside (just so you can get a better sense of what to expect).
+
+Just click on the link below and answer 3 quick questions to get full, free access to our lead magnet idea generation module.
+</script>
+
+<script type="text/markdown" id="md-04">
+# [IMPORTANT] You're in!
+
+**From:** Mitch Harris <hello@ship30for30.com>
+**Date:** 2026-05-04 13:57
+**Thread ID:** 19df347a25ae7eda
+
+---
+
+Boom—you're in!
+
+You're officially on the Claude Code Marketing Bootcamp Waitlist.
+
+This is the first time we've ever taught this live in-person. So, we're really excited to share it with you!
+
+---
+
+**Here's a quick overview of what you need to know:**
+
+* The bootcamp will officially begin on Monday, May 18th—with enrollment starting on Monday, May 11th.
+* We will run 6 live sessions across 2 weeks (Mon/Wed/Fri at 3 pm ET over Zoom)
+* Each session comes with done-for-you prompts and Claude Skills and session replays you keep forever.
+* As a member of the waitlist, you'll be the first to know when it's live (so you can grab our early bird bonuses).
+
+By the end, you'll have installed a complete system to build and ship marketing assets (emails, landing pages, lead magnets, & more) so you can drive more traffic and sales to your business in less time.
+
+---
+
+**Now, ICYMI...**
+
+We'd love to give you a FREE sneak peek of the bootcamp (just so you can get a better sense of what to expect!).
+
+Just click on the link below and answer 3 quick questions to get full, free access to our lead magnet skill:
+
+Click here to get free access to our Lead Magnet Skill.
+
+Enjoy!
+
+Chat soon,
+
+Mitch
+
+PS - If you know another entrepreneur who's spending too much time on the nitty-gritty in their marketing, forward them this email.
+
+And if someone forwarded this email to you, join the waitlist here.
+</script>
+
+<script type="text/markdown" id="md-05">
+# [WAITLIST OPEN] Claude Code Marketing Bootcamp
+
+**From:** Mitch Harris <hello@ship30for30.com>
+**Date:** 2026-05-04 12:38
+**Thread ID:** 19df2ff8bfdd8bab
+
+---
+
+If you're looking to make more sales & grow your business faster (without working more hours), I have some exciting news for you…
+
+But first, quick story.
+
+---
+
+Until late 2025, Anthropic (the company behind Claude) had exactly ONE marketer.
+
+His name? Austin Lau.
+
+And for almost a full year, he ran paid search, paid social, email, and SEO completely solo...
+
+For a $380 billion company.
+
+And all he used was file-based context systems and custom Claude Code skills.
+
+Now, over the past few months, we've been experimenting with this inside our own business—and we finally feel ready to share some of what we've been cooking up.
+
+Which brings me to the news:
+
+---
+
+**We're launching a brand new 2-week live bootcamp called Claude Code Growth Marketing: How To Build A Million-Dollar Marketing Funnel In 14 Days**
+
+The goal is to help you attract the right audience, convert them into buyers, and create an unfair advantage over everyone still doing it manually.
+
+Here's what it's going to look like:
+
+* The bootcamp will officially begin on Monday, May 18th and we'll run 6 live sessions across 2 weeks. Sessions are M, W, F at 3:00 pm Eastern and 12:00 pm Pacific (You'll get lifetime access to all the recordings, of course).
+* You'll build every piece of your marketing funnel, in real time, for your business.
+* And by the end, you'll have a complete AI-powered marketing system ready to attract, convert, and retain customers.
+
+But enrollment will only be available for 1 week starting May 11th, and we're not sure when (or if) we'll run this bootcamp again. Which means after this week it's gone.
+
+---
+
+**Here's a quick overview of what we'll be covering during each session of the bootcamp:**
+
+* Session 1: Build a landing page that converts visitors into leads or buyers
+* Session 2: Create a lead magnet funnel to grow your email list on autopilot
+* Session 3: Build an interactive free tool to attract premium leads and upsells your offer
+* Session 4: Score your prospect list to meet your customers where they're at with your offers
+* Session 5: Write a 5-email nurture sequence turning cold subscribers into warm buyers
+* Session 6: Create an analytics dashboard showing exactly what's working and what to do next
+
+---
+
+**Who is this for?**
+
+This bootcamp is for marketers, solopreneurs, and business owners who already have a product or service to sell and are ready to build and/or scale their marketing.
+
+If that sounds like you, click the link below to join the waitlist and be the first to know when enrollment opens.
+
+Click here to join the AI Marketing Bootcamp waitlist & be the first to know when we open enrollment.
+
+Chat soon,
+
+Mitch
+
+PS…In case you're thinking, "But I'm not technical?!"
+
+Austin wasn't either.
+
+He'd never done anything that used the word "code" in it before he started. Which means the gap between him and the average marketer right now has nothing to do with technical chops or prompt-writing skills.
+
+He simply stopped chatting with the model and started assigning his work to it.
+
+And this is the shift I want to walk you through over the next few days.
+
+---
+
+## Reply 2 — 2026-05-04 20:34
+
+**From:** Mitch Harris <hello@ship30for30.com>
+**Subject:** Re: [WAITLIST OPEN] Claude Code Marketing Bootcamp
+
+---
+
+Hey!
+
+Mitch from Dickie & Cole's team here.
+
+Just wanted to follow-up real quick to make sure you didn't miss our email from this morning.
+
+But if you did, here's the TL;DR:
+
+---
+
+**Next week, we're launching a new live bootcamp called Claude Code Marketing Bootcamp: How To Build A Million-Dollar Marketing Funnel In 14 Days**
+
+Here's a quick overview of what you need to know:
+
+* The bootcamp will officially begin on Monday, May 18th—with enrollment starting Monday, May 11th.
+* We'll run 6 live sessions across 2 weeks (M, W, F at 3:00pm Eastern / 12:00pm Pacific). You'll get lifetime access to all the recordings.
+* By the end, you'll have a complete AI-powered marketing system ready to attract, convert, and retain customers.
+
+Click here to join the waitlist for our Claude Code Marketing Bootcamp.
+
+Over the next few days, we'll share more about what's covered, who it's for, and the bonuses we're holding back from the public page.
+
+So stay tuned!
+
+Talk soon,
+
+Mitch Harris
+
+PS… Want to be the first to know when we open enrollment?
+
+Click here to join the waitlist for our Claude Code Marketing Bootcamp.
+</script>
+
+<script type="text/markdown" id="md-06">
+# 3 mistakes marketers make with AI
+
+**From:** Mitch Harris <hello@ship30for30.com>
+**Date:** 2026-05-06 12:26
+**Thread ID:** 19dfd40a5ad4c021
+
+---
+
+Hey there — Mitch here.
+
+If your AI output feels off but you can't figure out why...
+
+It's almost always one of these three mistakes.
+
+---
+
+**Mistake 1: The fancy Google problem**
+
+AI is currently so good, it can get within percentage points of replicating world-class marketing writing.
+
+But that takes more than just a "good prompt" or even one single Claude .skill.
+
+Tools like Claude Cowork, Claude Code, and even Cursor and Codex are incredible at taking the AI out of the chatbot and into the wider world:
+
+* Documenting best-practices for copywriting, analysis, and design
+* Chaining one prompt to another in order to make an "Assembly Line" out of your process
+* Talking to software services that report, format, design or even code for you
+
+Which means asking for your horoscope or checking if Seattle ever won the World Series (they have not) is way below AI's current pay grade.
+
+Start asking it to complete tasks.
+
+Which brings us to...
+
+---
+
+**Mistake 2: Outsourcing Taste instead of tasks**
+
+Taste is the part of marketing nobody can teach you in a 2-week bootcamp.
+
+If you leave creative decisions to the AI, you'll get timid, average "AI purple" creativity.
+
+* You have taste in music and movies
+* You have taste in websites you like
+* You have taste in writing and reading
+
+Put words to a specific set of likes and dislikes, and AI can either help you make more things you like, or show you options you wouldn't have thought up yourself.
+
+Tools like Claude Design (or skills you can plug into your Claude Code) can help refine your custom writing and visual styles, even if you're not a designer.
+
+Which reminds me:
+
+---
+
+**Mistake 3: Staying in your lane**
+
+If you're a good writer, you probably think vanilla AI sucks at writing.
+
+Good web designers make fun of AI websites all the time.
+
+Good engineers, up until the beginning of 2026, insisted that AI couldn't code well.
+
+That didn't stop creators, marketers, and business owners from thinking outside the box and using AI to get real stuff done.
+
+For instance, a contractor named Zac O'Hara used Claude Code to automate estimates, schedules, reports, and follow-ups for his masonry biz (which helped generate over $200,000 for the shop).
+
+Don't stay in your lane.
+
+And don't be afraid of new AI tools.
+
+---
+
+If you want to get started fixing these mistakes, we're running a brand new Claude Code Marketing Bootcamp starting May 18th.
+
+We'll show you how to create an unfair advantage for your business so you can iterate, test, and publish at lightning speed.
+
+And if you'd like to be the first to know once we open enrollment on Monday, May 11th…
+
+Click here to join 1,271+ marketers, solopreneurs, and business owners already on the Claude Code Marketing Bootcamp waitlist.
+
+Chat soon,
+
+-Mitch
+
+PS… If you're reading this, that means you're already on the Claude Code Marketing Bootcamp waitlist.
+
+Now, we'd love to give you a FREE sneak peek of what's inside (just so you can get a better sense of what to expect).
+
+Just click on the link below and answer 3 quick questions to get full, free access to our lead magnet idea generation module.
+</script>
+
+<script type="text/markdown" id="md-07">
+# 3 outcomes marketers actually want from AI
+
+**From:** Mitch Harris <hello@ship30for30.com>
+**Date:** 2026-05-07 12:25
+**Thread ID:** 19e0266a565a2ac0
+
+---
+
+Hey there, Mitch here.
+
+Most marketers describe what they want from AI in vague terms. "Productivity." "10x output."
+
+"More alignment" is my favorite.
+
+But when I sit down with people running real businesses, we always drill down to one of three specific outcomes:
+
+---
+
+**Outcome #1: More data, faster.**
+
+Marketing is an iteration game.
+
+But HubSpot's 2026 data shows only 16% of marketers analyze campaign performance daily. The other 84% iterate weekly, monthly, or less.
+
+Iteration takes time. Even if you're quick…
+
+* 5 subject line variants → 10 min
+* 3 hero copy versions → 60 min
+* 4 landing page tests → half a day
+* A new email sequence variant → most of a week
+
+So you settle for 2-3 iterations when the work needs 10-20.
+
+When the work lives in a skill an agent runs, the math changes.
+
+If we can figure out what works and what doesn't faster, we have higher chances of finding winners and exploiting them.
+
+Every session in the Claude Code Marketing Bootcamp makes AI do the grunt-work prototyping.
+
+So you spend less time clicking around and more time building...
+
+---
+
+**Outcome #2: Custom assets and tools**
+
+Until last year, the marketing assets you could ship were capped by what your tools allowed. SaaS dashboards, drag-and-drop site builders. Someone else's templates.
+
+Now you can build your own even if you don't know how to code.
+
+* A landing page that auto-personalizes by lead source.
+* An outreach skill that researches each prospect for 30 seconds before drafting the first lines.
+* A content engine that watches three competitor newsletters and pings you the moment they shift positioning.
+* A weekly digest of your own analytics, relevant trends, and opportunities to chase.
+
+Most marketers are still picking from a menu of rigid tools.
+
+And there's a special place in my heart for many of these services, but I've outgrown most of them in favor of building exactly what I need.
+
+And finally…
+
+---
+
+**Outcome #3: Compete with teams 5x your size.**
+
+Until late 2025, Anthropic ran growth through one marketer. Austin handled paid search, paid social, email, and SEO. For a company with a 12-figure valuation.
+
+Plus if you scan reddit, you'll see other people doing the same...
+
+* A solo operator on r/ClaudeAI shipped one piece of content end-to-end through context-loaded skills — one video hit 5.3M views on Instagram.
+* Another (r/DigitalMarketing) user put it cleanly: "23 hours of work that used to require a junior marketer now runs through 5 skills I built in one weekend. Agencies charge $5–15k to build workflows like this."
+
+AI is making all of these outcomes possible, for you (or your clients).
+
+---
+
+We're running the Claude Code Marketing Bootcamp starting May 18th.
+
+Inside you'll build a marketing system designed for iteration and custom tools.
+
+And if you'd like to be the first to know once we open enrollment on Monday, May 11th…
+
+Click here to join 1,338+ marketers, solopreneurs, and business owners already on the Claude Code Marketing Bootcamp waitlist.
+
+Speak soon,
+
+-Mitch
+
+PS… If you're reading this, that means you're already on the Claude Code Marketing Bootcamp waitlist.
+
+Now, we'd love to give you a FREE sneak peek of what's inside (just so you can get a better sense of what to expect).
+
+Just click on the link below and answer 3 quick questions to get full, free access to our lead magnet idea generation module.
+</script>
+
+<script type="text/markdown" id="md-08">
+# Why use Claude Code for marketing
+
+**From:** Mitch Harris <hello@ship30for30.com>
+**Date:** 2026-05-05 12:25
+**Thread ID:** 19df819d84308620
+
+---
+
+Hey there — Mitch here.
+
+Yesterday we announced the waitlist for the Claude Code Marketing Bootcamp and so far we've had 700+ people hop aboard.
+
+Now, in case you missed it, I explained how Austin Lau runs marketing for Anthropic all by himself with Claude Code.
+
+And he doesn't even know how to code!
+
+It's insane. You'd think he would opt for Cowork or Chat. But the reality is Claude Code is easier to use than most marketers realize.
+
+So today, I want to give you a way to feel that difference yourself.
+
+---
+
+**Why use Claude Code for marketing**
+
+It's easier to show you than tell you, so fire up your Claude desktop app and walk through this quick example with me.
+
+* Pick a YouTube creator in your category.
+* Paste the prompt below into Claude Chat.
+* Then try the same paste into Claude Cowork, and in Claude Code, even if you've never used it before.
+
+**Here is the prompt:**
+
+> Research the YouTube channel at [URL].
+>
+> Pull the last 20 videos and grab a transcript for each. Save each transcript as a separate md file named after the video title.
+>
+> After all transcripts are saved, generate a single SYNTHESIS.md covering the creator's core thesis in one paragraph, named methods and recurring metaphors they teach with one-line summaries, target audience and pain points, content patterns including hook style and structure and voice rhythm, specific strengths and weaknesses with concrete behaviors named in each, strategic gaps where my brand could differentiate, and 5 concrete content ideas I could ship this week based on this analysis.
+>
+> My brand context: [your 2-3 sentence brand description].
+>
+> The output should be specific enough that I know what to do this week.
+
+I ran this test on Alex Hormozi's channel with Claude Chat, Claude Cowork, and Claude Code.
+
+**Here are the results:**
+
+* **Claude Chat** — The model couldn't actually grab the transcripts. YouTube blocked the request, and the chat window has no way around that.
+* **Claude Cowork** — It actually worked. The model figured out how to grab the transcripts without me needing to set anything up. The catch: it took 17 minutes start to finish, with a stall partway through that needed a nudge to recover.
+* **Claude Code** — 4 minutes from start to finish. Zero stalls. Re-running for the next creator is the same prompt with a new URL — about 30 seconds of your attention to start, and the model takes it from there.
+
+Run that workflow on 10 channels a month and you have spent ~40 minutes in Claude Code.
+
+The same workflow in Cowork costs ~170 minutes (plus second prompts).
+
+And Claude Chat simply doesn't have the ability to do it.
+
+Which is why I don't watch YouTube anymore… I have Claude Code "watch" videos for me. :)
+
+---
+
+**Claude Code is insanely powerful, simple to use, and a force multiplier on every skill you already have**
+
+Unfortunately, the word "code" scares people away.
+
+But, with the desktop app, there's no reason to be afraid.
+
+In fact, your only job with coding agents is this:
+
+* Describe the outcome you want.
+* Review what the AI does to make sure it's good.
+
+That's it.
+
+So, if you've been using AI tools and chat interfaces, or even agents like Cowork, you know enough to start unleashing AI coding agents on your workflows.
+
+(I'll show you what I mean in the coming days.)
+
+---
+
+As a reminder, we're running a brand new Claude Code Marketing Bootcamp starting May 18th.
+
+Inside you'll build on the same marketing funnel we use that's generated $15M+ dollars for our portfolio of online businesses.
+
+We're going to show you how to create an unfair advantage for your business over everyone else still doing marketing manually so you can:
+
+* Attract the right audience faster
+* Convert them into buyers faster
+* And ultimately make more money faster
+
+And if you'd like to be the first to know once we open enrollment on Monday, May 11th…
+
+Click here to join 700+ marketers, solopreneurs, and business owners already on the Claude Code Marketing Bootcamp waitlist.
+
+Speak soon,
+
+-Mitch
+
+PS… If you're reading this, that means you're already on the Claude Code Marketing Bootcamp waitlist.
+
+Now, we'd love to give you a FREE sneak peek of what's inside (just so you can get a better sense of what to expect).
+
+Just click on the link below and answer 3 quick questions to get full, free access to our lead magnet idea generation module.
+</script>
+
+<!-- markdown renderer -->
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
+
+<script>
+const STATE = {
+  visible: new Set(['02', '06', '01']),  // default: show the FINAL, the plugin-driven base, and the warm promote
+};
+
+function $(sel) { return document.querySelector(sel); }
+
+function buildToolbar() {
+  const toolbar = document.getElementById('toolbar');
+  FILES.forEach(file => {
+    const label = document.createElement('label');
+    label.innerHTML = `<input type="checkbox" data-id="${file.id}" ${STATE.visible.has(file.id) ? 'checked' : ''}><span>${file.label}</span>`;
+    if (STATE.visible.has(file.id)) label.classList.add('active');
+    label.querySelector('input').addEventListener('change', (e) => {
+      const id = e.target.dataset.id;
+      if (e.target.checked) STATE.visible.add(id); else STATE.visible.delete(id);
+      label.classList.toggle('active', e.target.checked);
+      render();
+    });
+    toolbar.insertBefore(label, toolbar.firstChild);
+  });
+
+  $('#btn-all').addEventListener('click', () => {
+    FILES.forEach(f => STATE.visible.add(f.id));
+    document.querySelectorAll('.toolbar input[type=checkbox]').forEach(cb => {
+      cb.checked = true;
+      cb.parentElement.classList.add('active');
+    });
+    render();
+  });
+
+  $('#btn-none').addEventListener('click', () => {
+    STATE.visible.clear();
+    document.querySelectorAll('.toolbar input[type=checkbox]').forEach(cb => {
+      cb.checked = false;
+      cb.parentElement.classList.remove('active');
+    });
+    render();
+  });
+}
+
+function render() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  const visible = FILES.filter(f => STATE.visible.has(f.id));
+  $('#count').textContent = `${visible.length} of ${FILES.length} open`;
+
+  if (visible.length === 0) {
+    grid.innerHTML = '<div class="empty">No files selected — tick a box above to show one.</div>';
+    return;
+  }
+
+  visible.forEach(file => {
+    const md = document.getElementById('md-' + file.id);
+    if (!md) return;
+    const raw = md.textContent.trim();
+    const html = marked.parse(raw);
+
+    const col = document.createElement('div');
+    col.className = 'col';
+    col.innerHTML = `
+      <div class="col-title">${file.filename}</div>
+      <div class="col-body">${html}</div>
+    `;
+    grid.appendChild(col);
+  });
+}
+
+buildToolbar();
+render();
+</script>
+
+</body>
+</html>
